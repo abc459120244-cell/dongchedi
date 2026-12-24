@@ -5,7 +5,11 @@ set -euo pipefail
 
 echo "==> 1/5 安装 Docker 与 Docker Compose"
 if ! command -v docker >/dev/null 2>&1; then
-  curl -fsSL https://get.docker.com | sh
+  if ! curl -fsSL https://get.docker.com | sh; then
+    echo "Docker 官方源不可用，改用 Ubuntu 自带软件源安装 docker.io 与 docker-compose-v2"
+    apt-get update
+    DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io docker-compose-v2
+  fi
   systemctl enable --now docker
 else
   echo "Docker 已安装，跳过"
