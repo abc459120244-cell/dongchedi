@@ -62,6 +62,12 @@ java -jar target/dongchedi.jar
 
 启动成功后访问 <http://localhost:8080>。
 
+当前公网演示环境：
+
+- 买家端：<http://43.139.114.75/>
+- 商家端：<http://43.139.114.75/merchant.html>
+- 管理端：<http://43.139.114.75/admin.html>
+
 首次启动会自动建表，并把 `src/main/resources/data/cars.json` 里的 63 款车型导入数据库
 （控制台会打印 `DataSeeder` 的导入日志），同时创建演示账号。
 
@@ -95,7 +101,8 @@ java -jar target/dongchedi.jar --spring.profiles.active=mysql \
 
 部署到云服务器（含 MySQL + Nginx + 外网访问）请参考 [docs/部署指南.md](docs/部署指南.md)，
 仓库内已提供 `deploy/Dockerfile`、`deploy/docker-compose.yml`、`deploy/nginx.conf`、
-`deploy/dongchedi.service` 与一键脚本 `deploy/deploy-ubuntu.sh`。
+`deploy/dongchedi.service`、`deploy/Dockerfile.runtime` 与一键脚本
+`deploy/deploy-ubuntu.sh`、`deploy/deploy-prebuilt.sh`。
 
 ## 四、接口清单
 

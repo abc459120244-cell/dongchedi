@@ -1,0 +1,16 @@
+# ---------- 运行阶段：直接使用已构建好的 jar ----------
+# 适用场景：服务器可以运行 Docker，但无法稳定访问 Maven Central。
+# 先在本地执行 mvn clean package，确认 target/dongchedi.jar 存在。
+FROM eclipse-temurin:21-jre
+
+WORKDIR /app
+
+ENV TZ=Asia/Shanghai \
+    JAVA_OPTS="-Xms256m -Xmx512m -Dfile.encoding=UTF-8" \
+    SPRING_PROFILES_ACTIVE=mysql
+
+COPY target/dongchedi.jar /app/dongchedi.jar
+
+EXPOSE 8080
+
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/dongchedi.jar --spring.profiles.active=${SPRING_PROFILES_ACTIVE}"]
