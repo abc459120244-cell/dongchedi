@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import argparse
+from dataclasses import dataclass
 from pathlib import Path
 
 from docx import Document
@@ -15,7 +17,6 @@ from docx.shared import Cm, Pt, RGBColor
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "submission" / "软件工程与UMLX班第X组_姓名待填_车帝选车项目报告.docx"
 
 BLUE = "1F4E79"
 PALE_BLUE = "EAF2F8"
@@ -23,6 +24,33 @@ LIGHT_GRAY = "F3F4F6"
 BORDER_GRAY = "D9D9D9"
 BLACK = RGBColor(0, 0, 0)
 WHITE = RGBColor(255, 255, 255)
+
+
+@dataclass(frozen=True)
+class ReportProfile:
+    class_name: str = "[请填写班级]"
+    student_id: str = "[请填写学号]"
+    group: str = ""
+    member: str = "姓名待填"
+    teacher: str = "[请填写指导教师]"
+    submission_date: str = "[请填写提交日期]"
+    server_url: str = "[请填写服务器公网IP或域名]"
+
+
+def normalized_group(value: str) -> str:
+    text = (value or "").strip()
+    if not text:
+        return ""
+    return text if text.endswith("组") else f"第{text}组"
+
+
+def report_output_path(profile: ReportProfile) -> Path:
+    parts = ["软件工程与UMLX班"]
+    group = normalized_group(profile.group)
+    if group:
+        parts.append(group)
+    parts.extend([profile.member or "姓名待填", "车帝选车项目报告.docx"])
+    return ROOT / "submission" / "_".join(parts)
 
 
 def set_cell_shading(cell, fill: str) -> None:
@@ -203,7 +231,7 @@ def add_note(doc: Document, label: str, text: str) -> None:
     set_run_font(run, "宋体", 10)
 
 
-def build_document() -> Document:
+def build_document(profile: ReportProfile) -> Document:
     doc = Document()
     section = doc.sections[0]
     section.page_width = Cm(21)
@@ -229,7 +257,7 @@ def build_document() -> Document:
     props = doc.core_properties
     props.title = "基于 Spring Boot 的汽车筛选与推荐系统项目报告"
     props.subject = "软件工程实践课项目报告"
-    props.author = "姓名待填写"
+    props.author = profile.member
     props.keywords = "Spring Boot, 汽车推荐, 多端系统, JPA, SSE, Git"
 
     # 封面
@@ -250,14 +278,18 @@ def build_document() -> Document:
     run = cover_title.add_run("基于 Spring Boot 的\n汽车筛选与推荐系统")
     set_run_font(run, "黑体", 24, True)
 
-    cover_rows = [
-        ["班    级", "[请填写班级]"],
-        ["组    别", "第 X 组（一人独立完成）"],
-        ["小组成员", "[请填写姓名]"],
-        ["项目名称", "车帝选车——汽车筛选与推荐系统"],
-        ["指导教师", "[请填写指导教师]"],
-        ["提交日期", "[请填写提交日期]"],
-    ]
+    cover_rows = [["班    级", profile.class_name], ["学    号", profile.student_id]]
+    group = normalized_group(profile.group)
+    if group:
+        cover_rows.append(["组    别", group])
+    cover_rows.extend(
+        [
+            ["项目成员", profile.member],
+            ["项目名称", "车帝选车——汽车筛选与推荐系统"],
+            ["指导教师", profile.teacher],
+            ["提交日期", profile.submission_date],
+        ]
+    )
     cover_table = doc.add_table(rows=0, cols=2)
     cover_table.alignment = WD_TABLE_ALIGNMENT.CENTER
     cover_table.autofit = False
@@ -704,7 +736,7 @@ def build_document() -> Document:
         doc,
         "部署状态",
         "仓库中的部署方案和持久化配置已完成；正式公网地址应在真实云服务器部署成功后填写："
-        "http://[请填写服务器公网IP或域名]/。",
+        f"http://{profile.server_url}/。",
     )
 
     add_heading(doc, "12 验收演示与答辩要点", 1)
@@ -787,10 +819,30 @@ def build_document() -> Document:
 
 
 def main() -> None:
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    document = build_document()
-    document.save(OUTPUT)
-    print(OUTPUT)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--class-name", default="[请填写班级]")
+    parser.add_argument("--student-id", default="[请填写学号]")
+    parser.add_argument("--group", default="", help="单人项目可留空；填写 3 时生成“第3组”")
+    parser.add_argument("--member", default="姓名待填")
+    parser.add_argument("--teacher", default="[请填写指导教师]")
+    parser.add_argument("--submission-date", default="[请填写提交日期]")
+    parser.add_argument("--server-url", default="[请填写服务器公网IP或域名]")
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    profile = ReportProfile(
+        class_name=args.class_name,
+        student_id=args.student_id,
+        group=args.group,
+        member=args.member,
+        teacher=args.teacher,
+        submission_date=args.submission_date,
+        server_url=args.server_url,
+    )
+    output = args.output.resolve() if args.output else report_output_path(profile)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    document = build_document(profile)
+    document.save(output)
+    print(output)
 
 
 if __name__ == "__main__":
