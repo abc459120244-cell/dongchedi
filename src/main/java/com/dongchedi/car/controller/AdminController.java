@@ -12,8 +12,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.dongchedi.car.dto.AdminUserView;
+import com.dongchedi.car.dto.DatabaseSnapshotView;
 import com.dongchedi.car.model.UserAccount;
 import com.dongchedi.car.service.AdminService;
+import com.dongchedi.car.service.DatabaseInspectorService;
 import com.dongchedi.car.support.SessionKeys;
 
 /**
@@ -24,9 +26,11 @@ import com.dongchedi.car.support.SessionKeys;
 public class AdminController {
 
     private final AdminService adminService;
+    private final DatabaseInspectorService databaseInspectorService;
 
-    public AdminController(AdminService adminService) {
+    public AdminController(AdminService adminService, DatabaseInspectorService databaseInspectorService) {
         this.adminService = adminService;
+        this.databaseInspectorService = databaseInspectorService;
     }
 
     /**
@@ -70,5 +74,13 @@ public class AdminController {
                 "disabledCount", users.stream().filter(user -> !user.enabled()).count(),
                 "merchantCount", users.stream().filter(user -> "MERCHANT".equals(user.role())).count(),
                 "adminCount", users.stream().filter(user -> "ADMIN".equals(user.role())).count());
+    }
+
+    /**
+     * 只读数据库快照，管理员可查看表结构、记录数量与最近记录。
+     */
+    @GetMapping("/database")
+    public DatabaseSnapshotView database(@RequestParam(defaultValue = "20") int limit) {
+        return databaseInspectorService.inspect(limit);
     }
 }
