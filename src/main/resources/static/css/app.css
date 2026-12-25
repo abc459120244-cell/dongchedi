@@ -1518,6 +1518,60 @@ select:focus {
     min-width: 760px;
 }
 
+.database-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.database-tab {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    padding: 9px 12px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.database-tab strong,
+.database-tab small {
+    display: block;
+}
+
+.database-tab small {
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+.database-tab:hover,
+.database-tab.is-active {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+}
+
+.database-table-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 10px;
+}
+
+.database-cell {
+    display: inline-block;
+    max-width: 360px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+}
+
+.database-null {
+    color: var(--muted);
+    font-style: italic;
+}
+
 .table-actions {
     display: flex;
     gap: 6px;

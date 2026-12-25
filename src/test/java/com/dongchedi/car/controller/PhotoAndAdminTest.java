@@ -235,4 +235,30 @@ class PhotoAndAdminTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("不能修改自己的账号状态或角色"));
     }
+
+    @Test
+    @DisplayName("管理员只读查看数据库，普通用户无权访问且密码哈希不返回")
+    void shouldInspectDatabaseWithoutSensitiveColumns() throws Exception {
+        mockMvc.perform(get("/api/admin/database"))
+                .andExpect(status().isUnauthorized());
+
+        MockHttpSession user = login("demo", "demo123");
+        mockMvc.perform(get("/api/admin/database").session(user))
+                .andExpect(status().isForbidden());
+
+        MockHttpSession admin = login("admin", "admin123");
+        MvcResult result = mockMvc.perform(get("/api/admin/database")
+                        .session(admin)
+                        .param("limit", "5"))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode snapshot = json(result);
+
+        assertThat(snapshot.get("tableCount").asInt()).isEqualTo(7);
+        assertThat(snapshot.get("limit").asInt()).isEqualTo(5);
+        assertThat(snapshot.get("tables").get(0).get("name").asText()).isEqualTo("car");
+        assertThat(snapshot.get("tables").get(0).get("count").asLong()).isEqualTo(63);
+        assertThat(snapshot.get("tables").get(0).get("rows").size()).isEqualTo(5);
+        assertThat(snapshot.toString()).doesNotContain("passwordHash", "password_hash");
+    }
 }

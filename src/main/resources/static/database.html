@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>车帝选车 · 数据库只读查看</title>
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar__inner">
+        <a class="brand" href="/database.html">
+            <span class="brand__logo">数</span>
+            <span class="brand__text">
+                <strong>数据库只读查看</strong>
+                <small>车帝选车 · 前后端与数据库验收</small>
+            </span>
+        </a>
+        <nav class="nav">
+            <a href="/admin.html">用户管理</a>
+            <a href="/merchant.html">商家工作台</a>
+            <a href="/index.html">买家端</a>
+        </nav>
+        <div class="user-area" id="userArea"></div>
+    </div>
+</header>
+
+<main>
+    <section class="section" id="loginSection" hidden>
+        <div class="panel panel--login">
+            <h2 class="panel__title">管理员登录</h2>
+            <p class="section__note">数据库只对管理员开放，这里只展示白名单字段，不返回用户密码哈希。</p>
+            <form id="loginForm" class="auth-form">
+                <label class="form-label" for="loginUsername">管理员账号</label>
+                <input class="text-input" id="loginUsername" placeholder="管理员账号">
+                <label class="form-label" for="loginPassword">密码</label>
+                <input class="text-input" id="loginPassword" type="password" placeholder="密码">
+                <p class="auth-error" id="loginError" hidden></p>
+                <div class="form-actions">
+                    <button class="btn btn--primary" type="submit" id="loginBtn">登录</button>
+                </div>
+            </form>
+            <p class="auth-demo">演示管理员账号：<code>admin / admin123</code></p>
+        </div>
+    </section>
+
+    <section class="section" id="workbench" hidden>
+        <div class="section__head section__head--row">
+            <div>
+                <h2>数据库实时快照</h2>
+                <p>页面数据直接来自当前数据库。先在前端新增、修改、删除，再点击刷新并查询对应表，即可验证落库结果。</p>
+            </div>
+            <div class="merchant-toolbar__left">
+                <select class="text-input text-input--inline" id="limitSelect">
+                    <option value="10">每表最近 10 条</option>
+                    <option value="20" selected>每表最近 20 条</option>
+                    <option value="50">每表最近 50 条</option>
+                </select>
+                <button class="btn btn--primary btn--small" type="button" id="refreshBtn">刷新数据库</button>
+            </div>
+        </div>
+
+        <div class="stat-cards" id="databaseStats"></div>
+
+        <div class="panel">
+            <div class="database-tabs" id="tableTabs"></div>
+            <div class="database-table-head">
+                <div>
+                    <h3 class="panel__title" id="tableTitle">请选择数据表</h3>
+                    <p class="section__note" id="tableDescription"></p>
+                </div>
+                <span class="tag tag--ok" id="tableCount">0 条记录</span>
+            </div>
+            <div class="table-scroll">
+                <table class="table table--wide">
+                    <thead id="databaseTableHead"></thead>
+                    <tbody id="databaseTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/js/database.js"></script>
+</body>
+</html>

@@ -31,6 +31,7 @@
 - **实时消息（SSE）**：买家提交预约试驾 / 询价后，对应商家端**无需刷新**即收到提醒；商家处理订单后买家同样实时收到状态变更。
 - **商家运营工具**：订单支持按车型 / 买家 / 联系人 / 手机号搜索，一键导出 CSV；所有车源与订单操作都会写入**操作审计日志**。
 - **管理端用户管理**：独立入口 `/admin.html`，管理员可搜索用户、禁用 / 启用账号、调整普通用户 / 商家 / 管理员角色；禁用后已有会话立即失效，相关操作写入审计日志。
+- **只读数据库查看器**：管理员入口 `/database.html` 可查看 7 张业务表的记录数量、字段和最近数据，刷新后直接核对前端新增、修改、删除是否落库；用户密码哈希不会返回。
 - **数据库持久化**：车型、用户、收藏、订单、消息全部落库（默认 H2 文件数据库，可一键切换 MySQL）。
 
 ## 二、技术栈
@@ -45,7 +46,7 @@
 | 数据层 | Spring Data JPA + Hibernate，默认 H2 文件数据库（`./data/dongchedi.mv.db`），部署时切换 MySQL 8 |
 | 实时通信 | Server-Sent Events（SSE），买家与商家双向推送订单与消息 |
 | 前端 | 原生 HTML / CSS / JavaScript（无第三方依赖） |
-| 测试 | JUnit 5 + AssertJ + MockMvc（67 个测试用例，含图片上传、删除清理、用户管理、权限与多端互动流程测试） |
+| 测试 | JUnit 5 + AssertJ + MockMvc（68 个测试用例，含图片上传、删除清理、用户管理、数据库只读查看、权限与多端互动流程测试） |
 
 ## 三、快速开始
 
@@ -74,6 +75,7 @@ java -jar target/dongchedi.jar
 - 买家端：<http://localhost:8080/>（或 `/index.html`）
 - 商家端：<http://localhost:8080/merchant.html>
 - 管理端：<http://localhost:8080/admin.html>（管理员登录后管理用户）
+- 数据库查看：<http://localhost:8080/database.html>（管理员登录后只读查看业务表）
 - 数据库控制台（仅开发环境）：<http://localhost:8080/h2-console>，JDBC URL `jdbc:h2:file:./data/dongchedi`，用户名 `sa`，密码为空
 
 > 若 8080 端口已被占用，可指定其他端口：`java -jar target/dongchedi.jar --server.port=18080`，
@@ -133,6 +135,7 @@ java -jar target/dongchedi.jar --spring.profiles.active=mysql \
 | GET | `/api/admin/summary` | 用户统计：用户总数、禁用数、商家数、管理员数（需管理员角色） |
 | POST | `/api/admin/users/{id}/enabled?enabled=false` | 禁用 / 启用账号（需管理员角色，不能操作自己） |
 | POST | `/api/admin/users/{id}/role?role=MERCHANT` | 调整账号角色（需管理员角色，不能操作自己） |
+| GET | `/api/admin/database?limit=20` | 只读数据库快照：表数量、记录总数、字段和历史数据（隐藏密码哈希） |
 | POST | `/api/orders` | 买家提交预约试驾 / 询价 / 意向定金（需登录） |
 | GET | `/api/orders/mine` | 我的订单（需登录） |
 | GET | `/api/notifications` | 我的站内消息（需登录） |
@@ -208,6 +211,7 @@ java -jar target/dongchedi.jar --spring.profiles.active=mysql \
 | 买家端 | `/index.html` | 多条件筛选、智能推荐、车型对比、收藏、**预约试驾 / 询价**、我的订单与消息 |
 | 商家端 | `/merchant.html` | 经营概览、**车源增删改与上下架**、**订单处理**、站内消息 |
 | 管理端 | `/admin.html` | 用户搜索、启用 / 禁用账号、调整角色、查看用户统计 |
+| 数据库查看 | `/database.html` | 管理员只读查看 7 张业务表和最近记录，用于核验落库结果 |
 | 管理视角 | 用 `admin` 登录商家端 | 查看全部车源与全部订单 |
 
 三套界面共用同一个后端服务与数据库，PC 与手机浏览器都做了响应式适配。
@@ -301,7 +305,7 @@ dongchedi
 │   ├── application-mysql.yml # MySQL 配置（部署时使用）
 │   ├── data/cars.json        # 63 款车型种子数据（含 20 款零百 5 秒内的性能车）
 │   └── static                # 前端页面：买家端 index.html、商家端 merchant.html、管理端 admin.html
-└── src/test/java             # 67 个单元测试与集成测试（含多端互动流程测试）
+└── src/test/java             # 68 个单元测试与集成测试（含多端互动流程测试）
 ```
 
 ## 九、Git 协作流程
